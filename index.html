@@ -65,6 +65,7 @@
         <li><a href="#about" data-nav="about">About</a></li>
         <li><a href="#services" data-nav="services">Services</a></li>
         <li><a href="#media" data-nav="media">Media</a></li>
+        <li><a href="photography.html">Photography</a></li>
         <li><a href="#contact" data-nav="contact">Contact</a></li>
       </ul>
     </nav>
@@ -79,10 +80,52 @@
     <section class="hero" id="top" data-section="top" data-hero>
       <div class="hero__visual">
         <div class="hero__photo layer" style="--depth:-14">
-          <picture>
-            <source srcset="assets/dj.webp" type="image/webp">
-            <img src="assets/dj.jpg" alt="DJ Sabbath in headphones mixing on the decks in front of a lit-up crowd" width="760" height="1008" fetchpriority="high">
-          </picture>
+          <!-- The stage keeps the photo's exact proportions so the live deck lines up with it -->
+          <div class="stage" data-stage>
+            <picture>
+              <source srcset="assets/dj.webp" type="image/webp">
+              <img src="assets/dj.jpg" alt="DJ Sabbath in headphones mixing on the decks in front of a lit-up crowd" width="1010" height="1032" fetchpriority="high">
+            </picture>
+
+            <div class="deck" aria-hidden="true">
+              <!-- stage lights breathing on the beat -->
+              <span class="spot spot--big" style="--x:41.98%;--y:10.27%;--w:16%;--d:0"></span>
+              <span class="spot" style="--x:35.84%;--y:11.24%;--w:7%;--d:2"></span>
+              <span class="spot" style="--x:47.72%;--y:25.39%;--w:7%;--d:1"></span>
+              <span class="spot spot--warm" style="--x:28.8%;--y:30.5%;--w:9%;--d:3"></span>
+              <span class="spot" style="--x:46.14%;--y:32.56%;--w:6%;--d:2"></span>
+              <span class="spot" style="--x:31.88%;--y:33.53%;--w:6%;--d:0"></span>
+              <span class="spot" style="--x:16.63%;--y:33.33%;--w:6%;--d:1"></span>
+
+              <!-- level meters -->
+              <span class="vu" style="--x:63.12%;--y:66.62%;--w:12.4%;--r:-4.1deg"><i data-vu></i></span>
+              <span class="vu vu--left" style="--x:5.45%;--y:73.35%;--w:10.9%;--r:-1deg"><i data-vu></i></span>
+
+              <!-- performance pads, lit in a running pattern -->
+              <span class="pad" style="--x:22.77%;--y:89.24%;--c:#cfe8ff;--d:0"></span>
+              <span class="pad" style="--x:27.52%;--y:88.95%;--c:#d9ff4a;--d:1"></span>
+              <span class="pad" style="--x:32.18%;--y:88.66%;--c:#ffd23f;--d:2"></span>
+              <span class="pad" style="--x:36.93%;--y:88.28%;--c:#ff9a3c;--d:3"></span>
+              <span class="pad" style="--x:23.56%;--y:92.05%;--c:#e8f0ff;--d:4"></span>
+              <span class="pad" style="--x:28.22%;--y:91.76%;--c:#c8f71c;--d:5"></span>
+              <span class="pad" style="--x:32.87%;--y:91.47%;--c:#ffb347;--d:6"></span>
+              <span class="pad" style="--x:37.43%;--y:91.09%;--c:#ff8a3c;--d:7"></span>
+
+              <!-- play (green) and cue (orange) buttons -->
+              <span class="ring ring--play" style="--x:9.41%;--y:92.05%;--w:7.2%"></span>
+              <span class="ring ring--cue" style="--x:15.84%;--y:95.45%;--w:7%"></span>
+
+              <!-- the jog wheel: spins, scratches when you scroll, and can be dragged -->
+              <div class="jog" data-jog style="--x:17.03%;--y:80.81%;--w:31.3%;--k:.278">
+                <div class="jog__disc" data-jog-disc>
+                  <span class="jog__grooves"></span>
+                  <span class="jog__trail"></span>
+                  <span class="jog__marker"></span>
+                </div>
+                <span class="jog__label"></span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -94,8 +137,8 @@
       </svg>
       <svg class="slashes slashes--front layer" style="--depth:44" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <polygon points="16.3,30 19.3,30 14.5,50 11.5,50"/>
-        <polygon points="7.76,76 13.76,76 8,100 2,100"/>
-        <polygon points="0.1,85 1.2,85 -2.4,100 -3.5,100" class="faint"/>
+        <polygon points="-3.24,76 1.76,76 -4,100 -9,100"/>
+        <polygon points="-8.4,85 -7.3,85 -10.9,100 -12,100" class="faint"/>
       </svg>
 
       <span class="m-slash layer" style="--depth:34" aria-hidden="true"></span>
@@ -227,6 +270,22 @@
       </a>
     </section>
 
+    <!-- ============ PHOTOGRAPHY TEASER ============ -->
+    <section class="section teaser" aria-labelledby="teaser-title">
+      <a class="teaser__card" href="photography.html">
+        <span class="teaser__media layer reveal" style="--depth:-12">
+          <img src="assets/portrait-thumb.webp" alt="Studio portrait in fuchsia against a charcoal backdrop" width="480" height="721" loading="lazy" decoding="async">
+          <span class="teaser__corners viewfinder__corners" aria-hidden="true"></span>
+        </span>
+        <span class="teaser__body">
+          <span class="kicker reveal">Photography</span>
+          <span class="title reveal" style="--i:1" id="teaser-title">Technical photography.</span>
+          <span class="teaser__text reveal" style="--i:2">Studio portraits shaped by light — controlled, colour-true and sharp. See the work up close.</span>
+          <span class="teaser__cta reveal" style="--i:3">View photography <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+        </span>
+      </a>
+    </section>
+
     <!-- ============ CONTACT ============ -->
     <section class="section contact" id="contact" data-section="contact">
       <div class="signature reveal" aria-hidden="true">
@@ -265,7 +324,7 @@
   </main>
 
   <footer class="site-footer">
-    <p>© <span data-year>2026</span> DJ Sabbath</p>
+    <p>© <span data-year>2026</span> DJ Sabbath · <a class="site-footer__link" href="photography.html">Photography</a></p>
     <p class="site-footer__motto">Good music creates great memories.</p>
   </footer>
 

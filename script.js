@@ -9,7 +9,10 @@
 
   /* ---------- Contact config: edit here ---------- */
   const WHATSAPP_NUMBER = '2349121982158'; // international format, digits only
-  const WHATSAPP_MESSAGE = 'Hi DJ Sabbath, I’d like to book you for an event.';
+  const WHATSAPP_MESSAGES = {               // picked by the link's data-book value
+    default: 'Hi DJ Sabbath, I’d like to book you for an event.',
+    photo: 'Hi, I’d like to book a photography session.',
+  };
 
   const root = document.documentElement;
   const $ = (s, c = document) => c.querySelector(s);
@@ -21,8 +24,10 @@
   const mqCoarse = window.matchMedia('(pointer: coarse)');
 
   /* ---------- Booking links ---------- */
-  const waHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
-  $$('[data-book]').forEach((a) => { a.href = waHref; });
+  $$('[data-book]').forEach((a) => {
+    const msg = WHATSAPP_MESSAGES[a.dataset.book] || WHATSAPP_MESSAGES.default;
+    a.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+  });
 
   const year = $('[data-year]');
   if (year) year.textContent = String(new Date().getFullYear());
@@ -216,6 +221,88 @@
     new IntersectionObserver(([en]) => { mqVisible = en.isIntersecting; if (mqVisible) wake(); }).observe(marquee);
   }
 
+  /* ---------- Live deck: jog wheel, level meters ---------- */
+  const jog = $('[data-jog]');
+  const disc = $('[data-jog-disc]');
+  const vus = $$('[data-vu]');
+  const BEAT = 60 / 124;          // seconds per beat (124 BPM, matches --beat in CSS)
+  const SPIN = 200;               // 33⅓ rpm = 200°/s
+  const deck = {
+    visible: true, angle: 0, speed: SPIN,
+    grab: false, lastA: 0, lastT: 0, dragV: 0,
+    levels: vus.map(() => 0.4),
+  };
+  if (hero && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([en]) => { deck.visible = en.isIntersecting; if (deck.visible) wake(); }).observe(hero);
+  }
+
+  // Angle of the pointer around the jog's centre, undoing the perspective squash.
+  function jogAngle(e) {
+    const r = jog.getBoundingClientRect();
+    const k = r.height / r.width || 1;
+    const dx = e.clientX - (r.left + r.width / 2);
+    const dy = (e.clientY - (r.top + r.height / 2)) / k;
+    return Math.atan2(dy, dx) * 180 / Math.PI;
+  }
+
+  if (jog && disc) {
+    jog.addEventListener('pointerdown', (e) => {
+      if (!motionOn) return;
+      deck.grab = true; deck.lastA = jogAngle(e); deck.lastT = performance.now(); deck.dragV = 0;
+      jog.classList.add('is-grabbing');
+      jog.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      wake();
+    });
+    jog.addEventListener('pointermove', (e) => {
+      if (!deck.grab) return;
+      const a = jogAngle(e), now = performance.now();
+      let d = a - deck.lastA;
+      if (d > 180) d -= 360; else if (d < -180) d += 360;
+      deck.angle += d;
+      deck.dragV = d / Math.max(0.008, (now - deck.lastT) / 1000);
+      state.energy = Math.min(1, state.energy + Math.abs(d) / 240);
+      deck.lastA = a; deck.lastT = now;
+      wake();
+    });
+    const release = () => {
+      if (!deck.grab) return;
+      deck.grab = false;
+      jog.classList.remove('is-grabbing');
+      // let go: carry the flick, then the motor pulls it back to 33⅓
+      deck.speed = clamp(deck.dragV, -2400, 2400);
+    };
+    jog.addEventListener('pointerup', release);
+    jog.addEventListener('pointercancel', release);
+    jog.addEventListener('lostpointercapture', release);
+  }
+
+  function runDeck(t, dt) {
+    if (!disc || !deck.visible) return false;
+    if (!deck.grab) {
+      // scrolling scratches the record: forward when you scroll down, rewind when you scroll up
+      const target = SPIN + clamp(state.scrollV * 0.45, -1800, 1800);
+      deck.speed += (target - deck.speed) * (1 - Math.pow(0.002, dt));
+      deck.angle += deck.speed * dt;
+    } else if (performance.now() - deck.lastT > 60) {
+      deck.dragV *= 0.5; // hand resting on the platter
+    }
+    deck.angle %= 360;
+    disc.style.transform = `rotate(${deck.angle.toFixed(2)}deg)`;
+
+    // meters: punch on every beat, ride higher with energy and scratching
+    const phase = ((t / 1000) / BEAT) % 1;
+    const hit = Math.exp(-phase * 5);
+    const scratch = Math.min(1, Math.abs(deck.speed - SPIN) / 1200);
+    vus.forEach((el, i) => {
+      const goal = clamp(0.28 + 0.42 * hit + 0.3 * state.energy + 0.25 * scratch + (Math.random() - 0.5) * 0.12 + i * 0.04, 0.08, 1);
+      const cur = deck.levels[i];
+      deck.levels[i] = goal > cur ? cur + (goal - cur) * 0.6 : cur + (goal - cur) * (1 - Math.pow(0.02, dt));
+      el.style.transform = `scaleX(${deck.levels[i].toFixed(3)})`;
+    });
+    return true;
+  }
+
   /* =========================================================
      Animation loop — runs only while something is moving
      ========================================================= */
@@ -259,12 +346,14 @@
       marqueeActive = true;
     }
 
+    const deckActive = runDeck(t, dt);
+
     const settling =
       Math.abs(state.tx - state.x) > 0.0005 || Math.abs(state.ty - state.y) > 0.0005 ||
       Math.abs(state.tpx - state.px) > 0.5 || Math.abs(state.tpy - state.py) > 0.5 ||
       state.energy > 0.002;
 
-    if (motionOn && !document.hidden && (settling || marqueeActive)) {
+    if (motionOn && !document.hidden && (settling || marqueeActive || deckActive)) {
       raf = requestAnimationFrame(frame);
     }
   }
@@ -285,6 +374,9 @@
       root.style.removeProperty(n); delete written[n];
     });
     if (track) track.style.transform = '';
+    if (disc) disc.style.transform = '';
+    vus.forEach((el) => { el.style.transform = ''; });
+    deck.grab = false; deck.speed = SPIN;
     $$('[data-magnetic], [data-tilt]').forEach((el) => {
       ['--tx', '--ty', '--rx', '--ry'].forEach((n) => el.style.removeProperty(n));
     });
