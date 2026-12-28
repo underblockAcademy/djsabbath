@@ -87,6 +87,15 @@
               <img src="assets/dj.jpg" alt="DJ Sabbath in headphones mixing on the decks in front of a lit-up crowd" width="1010" height="1032" fetchpriority="high">
             </picture>
 
+            <!-- The same shot, alive: the crowd's hands go up while he works the platter -->
+            <video class="stage__video" data-hero-video
+                   width="1010" height="1032"
+                   poster="assets/dj.jpg"
+                   muted loop playsinline autoplay preload="metadata"
+                   aria-label="DJ Sabbath working the turntable from behind while the crowd throws its hands up">
+              <source src="assets/hero-set.mp4" type="video/mp4">
+            </video>
+
             <div class="deck" aria-hidden="true">
               <!-- stage lights breathing on the beat -->
               <span class="spot spot--big" style="--x:41.98%;--y:10.27%;--w:16%;--d:0"></span>
@@ -126,6 +135,17 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <div class="stage-ui" data-stage-ui hidden>
+          <button class="stage-ui__btn" type="button" data-video-toggle aria-pressed="true">
+            <span class="stage-ui__icon" aria-hidden="true"></span>
+            <span class="stage-ui__label" data-video-toggle-label>Pause the set</span>
+          </button>
+          <button class="stage-ui__btn" type="button" data-video-sound aria-pressed="false">
+            <span class="stage-ui__icon stage-ui__icon--sound" aria-hidden="true"></span>
+            <span class="stage-ui__label" data-video-sound-label>Sound on</span>
+          </button>
         </div>
       </div>
 

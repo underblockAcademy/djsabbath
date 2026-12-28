@@ -52,6 +52,7 @@
   }
 
   function syncUI() {
+    if (typeof syncHeroVideo === 'function') syncHeroVideo();
     if (toggleBtn) toggleBtn.setAttribute('aria-pressed', String(motionOn));
     if (toggleLabel) toggleLabel.textContent = motionOn ? 'on' : 'off';
     if (tiltBtn) {
@@ -219,6 +220,75 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureMarquee);
   if (marquee && 'IntersectionObserver' in window) {
     new IntersectionObserver(([en]) => { mqVisible = en.isIntersecting; if (mqVisible) wake(); }).observe(marquee);
+  }
+
+  /* ---------- Hero clip: the same shot, alive ---------- */
+  // Autoplays muted while it is in view, steps aside for the motion toggle,
+  // and hands the drawn deck back whenever it is paused.
+  const heroVideo = $('[data-hero-video]');
+  const stageUI = $('[data-stage-ui]');
+  const playBtn = $('[data-video-toggle]');
+  const playLabel = $('[data-video-toggle-label]');
+  const soundBtn = $('[data-video-sound]');
+  const soundLabel = $('[data-video-sound-label]');
+  var heroVideoReady = false; // hoisted: syncUI can fire before this block runs
+  let videoWanted = true;   // the visitor has not asked for a pause
+  let videoInView = true;
+
+  function syncHeroVideo() {
+    if (!heroVideoReady || !heroVideo || !hero) return;
+    const live = videoWanted && motionOn && heroVideo.readyState >= 2;
+    hero.classList.toggle('is-live', live);
+    if (playBtn) {
+      playBtn.setAttribute('aria-pressed', String(videoWanted && motionOn));
+      if (playLabel) playLabel.textContent = videoWanted && motionOn ? 'Pause the set' : 'Play the set';
+    }
+    if (live && videoInView && !document.hidden) {
+      const p = heroVideo.play();
+      if (p && p.catch) p.catch(() => { /* autoplay refused: the photo stays */ });
+    } else if (!heroVideo.paused) {
+      heroVideo.pause();
+    }
+  }
+
+  if (heroVideo) {
+    heroVideoReady = true;
+    heroVideo.muted = true;
+    if (stageUI) stageUI.hidden = false;
+
+    heroVideo.addEventListener('loadeddata', syncHeroVideo);
+    heroVideo.addEventListener('canplay', syncHeroVideo);
+    heroVideo.addEventListener('error', () => {
+      if (stageUI) stageUI.hidden = true;
+      hero.classList.remove('is-live');
+    });
+
+    if (playBtn) {
+      playBtn.addEventListener('click', () => {
+        videoWanted = !(videoWanted && motionOn);
+        if (videoWanted && !motionOn) setMotion(true, true);
+        else syncHeroVideo();
+      });
+    }
+
+    if (soundBtn) {
+      soundBtn.addEventListener('click', () => {
+        heroVideo.muted = !heroVideo.muted;
+        soundBtn.setAttribute('aria-pressed', String(!heroVideo.muted));
+        if (soundLabel) soundLabel.textContent = heroVideo.muted ? 'Sound on' : 'Sound off';
+        if (!heroVideo.muted) { videoWanted = true; syncHeroVideo(); }
+      });
+    }
+
+    if (hero && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([en]) => {
+        videoInView = en.isIntersecting;
+        syncHeroVideo();
+      }, { threshold: 0.12 }).observe(hero);
+    }
+
+    document.addEventListener('visibilitychange', syncHeroVideo);
+    syncHeroVideo();
   }
 
   /* ---------- Live deck: jog wheel, level meters ---------- */

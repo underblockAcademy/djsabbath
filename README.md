@@ -6,6 +6,7 @@ A minimalist, motion-sensitive site for **DJ Sabbath**: a DJ service page and a 
 
 - **Reacts to movement:** the hero photo, lime slashes, headline and logo drift in layers as the mouse moves. On phones the same happens when you tilt the device (gyroscope). On iPhone, a small **"Tap to enable tilt"** button appears because iOS asks for permission first.
 - **Reacts to energy:** the equaliser bars and the logo's lime echo get stronger the faster you move or scroll. The services marquee speeds up and changes direction with your scrolling.
+- **Live hero clip:** the hero photo comes alive as a 19-second looping clip (`assets/hero-set.mp4`) shot from the same angle behind the DJ — he works the platter while the crowd throws its hands up. It autoplays muted and loops; two pills on the photo **pause the set** (which hands the interactive deck below back) and **turn the rave track on**, a 128 BPM bed with a "DJ Sabbath" drop. It never plays when motion is off, when the hero is scrolled away or when the tab is hidden, and falls back to the still photo if the browser blocks autoplay.
 - **Live turntable:** in the hero photo the jog wheel spins at 33⅓ rpm with a lime position light. Stage lights, pads, play button and level meters pulse at 124 BPM. Scrolling scratches the record (down = forward, up = rewind), and you can grab the platter with the mouse or a finger to scratch it yourself.
 - **Respects motion sensitivity:** if a visitor's device has *Reduce Motion* turned on, all movement is off by default. A **Motion on/off** pill in the bottom-left corner lets anyone switch it, and the browser remembers their choice.
 
@@ -22,7 +23,7 @@ photography.html  Technical Photography page
 styles.css        design (colours, fonts, layout) for both pages
 script.js         motion engine, live deck, WhatsApp link config
 photography.js    loupe + palette interactions
-assets/           logo (white + lime), DJ photo, portrait, favicon, social images
+assets/           logo (white + lime), DJ photo + hero clip, portrait, favicon, social images
 ```
 
 ## Editing contact details
