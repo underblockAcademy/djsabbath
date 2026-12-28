@@ -234,21 +234,36 @@
   var heroVideoReady = false; // hoisted: syncUI can fire before this block runs
   let videoWanted = true;   // the visitor has not asked for a pause
   let videoInView = true;
+  let blocked = false;      // the browser refused to autoplay
 
+  function labelPlayState() {
+    if (!playBtn) return;
+    const running = videoWanted && motionOn && !blocked;
+    playBtn.setAttribute('aria-pressed', String(running));
+    if (playLabel) playLabel.textContent = running ? 'Pause the set' : 'Play the set';
+  }
+
+  // Ask the browser to play whenever the set is wanted and on screen. Never
+  // gate this on readyState: with preload="metadata" a browser can sit at
+  // HAVE_METADATA forever until something asks it to play.
   function syncHeroVideo() {
     if (!heroVideoReady || !heroVideo || !hero) return;
-    const live = videoWanted && motionOn && heroVideo.readyState >= 2;
-    hero.classList.toggle('is-live', live);
-    if (playBtn) {
-      playBtn.setAttribute('aria-pressed', String(videoWanted && motionOn));
-      if (playLabel) playLabel.textContent = videoWanted && motionOn ? 'Pause the set' : 'Play the set';
-    }
-    if (live && videoInView && !document.hidden) {
+    const wants = videoWanted && motionOn && videoInView && !document.hidden;
+    if (wants) {
       const p = heroVideo.play();
-      if (p && p.catch) p.catch(() => { /* autoplay refused: the photo stays */ });
+      if (p && p.catch) {
+        p.catch(() => {
+          // Autoplay refused (iOS Low Power Mode, a strict autoplay setting):
+          // keep the photo and let the pill offer a tap to start it.
+          blocked = true;
+          hero.classList.remove('is-live');
+          labelPlayState();
+        });
+      }
     } else if (!heroVideo.paused) {
       heroVideo.pause();
     }
+    labelPlayState();
   }
 
   if (heroVideo) {
@@ -256,16 +271,29 @@
     heroVideo.muted = true;
     if (stageUI) stageUI.hidden = false;
 
+    // The clip fades in only once frames are actually running.
+    heroVideo.addEventListener('playing', () => {
+      blocked = false;
+      hero.classList.add('is-live');
+      labelPlayState();
+    });
+    heroVideo.addEventListener('pause', () => {
+      hero.classList.remove('is-live');
+      labelPlayState();
+    });
     heroVideo.addEventListener('loadeddata', syncHeroVideo);
-    heroVideo.addEventListener('canplay', syncHeroVideo);
     heroVideo.addEventListener('error', () => {
+      // The file is missing or the browser cannot decode it: hide the
+      // controls and leave the photo in place.
       if (stageUI) stageUI.hidden = true;
       hero.classList.remove('is-live');
     });
 
     if (playBtn) {
       playBtn.addEventListener('click', () => {
-        videoWanted = !(videoWanted && motionOn);
+        const running = videoWanted && motionOn && !blocked;
+        videoWanted = !running;
+        blocked = false;                       // a click is a user gesture
         if (videoWanted && !motionOn) setMotion(true, true);
         else syncHeroVideo();
       });
@@ -276,7 +304,7 @@
         heroVideo.muted = !heroVideo.muted;
         soundBtn.setAttribute('aria-pressed', String(!heroVideo.muted));
         if (soundLabel) soundLabel.textContent = heroVideo.muted ? 'Sound on' : 'Sound off';
-        if (!heroVideo.muted) { videoWanted = true; syncHeroVideo(); }
+        if (!heroVideo.muted) { videoWanted = true; blocked = false; syncHeroVideo(); }
       });
     }
 
